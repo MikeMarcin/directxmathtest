@@ -72,7 +72,7 @@
 #ifndef _MATH3_H_INCLUDED_
 #define _MATH3_H_INCLUDED_
 
-#if defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64) || defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__)
+#if defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64) || defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__) || defined(__wasm__)
 
 #ifdef _MSC_VER
 #pragma warning(push)
@@ -502,7 +502,7 @@ struct dw10 {
 #if !defined(_XM_NO_INTRINSICS_) && (defined(_MSC_VER) && (_MSC_VER >= 1920) && (_MSC_VER < 1923)) && !defined(__clang__)
 #define ISNAN_TEST_BEGIN __pragma(float_control(push)) __pragma(float_control(precise, on))
 #define ISNAN_TEST_END __pragma(float_control(pop))
-#elif !defined(_XM_NO_INTRINSICS_) && defined(__clang__)
+#elif !defined(_XM_NO_INTRINSICS_) && defined(__clang__) && !defined(__wasm__)
 #define ISNAN_TEST_BEGIN _Pragma("float_control(push)") _Pragma("float_control(precise, on)")
 #define ISNAN_TEST_END _Pragma("float_control(pop)")
 #elif defined(_M_ARM64) && defined(_MSC_VER)

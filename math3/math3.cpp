@@ -57,6 +57,9 @@ HRESULT __stdcall Initialize(void)
     PRINT("\tNO_INTRINSICS\n");
 #else
 
+#if defined(_XM_WASM_SIMD_INTRINSICS_)
+    PRINT("\tWASM_SIMD_INTRINSICS\n");
+#endif
 #if defined(_XM_SSE_INTRINSICS_)
     PRINT("\tSSE_INTRINSICS\n");
 #ifdef _XM_AVX2_INTRINSICS_
@@ -505,6 +508,7 @@ int __cdecl main(void)
 #endif
 #endif
 
+#ifndef __wasm__
     //Get the command line to check for global test settings
     auto cmdLine = GetCommandLineW();
     ParseCommandLine(cmdLine);
@@ -515,6 +519,8 @@ int __cdecl main(void)
         delete [] cmdLine;
     }
 #endif
+
+#endif // !__wasm__
 
     int result = 0;
     HRESULT status = S_OK;
