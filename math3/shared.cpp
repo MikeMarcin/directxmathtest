@@ -157,7 +157,11 @@ bool checksandbox(LogProxy* pLog, const uint8_t* sandbox1, const uint8_t* sandbo
     inline void * _aligned_malloc(size_t size, size_t alignment)
     {
         size = (size + alignment - 1) & ~(alignment - 1);
+#if defined(__wasm__) && __cplusplus < 201703L
+        return ::aligned_alloc(alignment, size);
+#else
         return std::aligned_alloc(alignment, size);
+#endif
     }
 
     #define _aligned_free free
@@ -345,8 +349,8 @@ XMVECTOR ScalarQuatLn(XMVECTOR q)
     float z = XMVectorGetZ(q);
     // Grab w for the normalization
     float qw = XMVectorGetW(q);
-    // Only w less than 1 is valid.
-    if (qw <= 1.0f) {
+    // Avoid dividing by the sine of a rounded angle at either endpoint.
+    if (qw > -1.0f && qw < 1.0f) {
         float acosqw = acosf(qw);
         float s = sinf(acosqw);
         if (Compare(s, 0.0f) > WITHINEPSILON) {

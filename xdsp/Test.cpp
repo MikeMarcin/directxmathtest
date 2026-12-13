@@ -94,7 +94,11 @@ void print( const XVEC* a, size_t count )
     inline void * _aligned_malloc(size_t size, size_t alignment)
     {
         size = (size + alignment - 1) & ~(alignment - 1);
+#if defined(__wasm__) && __cplusplus < 201703L
+        return ::aligned_alloc(alignment, size);
+#else
         return std::aligned_alloc(alignment, size);
+#endif
     }
 
     #define _aligned_free free

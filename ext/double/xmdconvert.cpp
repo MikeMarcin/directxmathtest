@@ -6,7 +6,7 @@
 //-------------------------------------------------------------------------------------
 
 // The narrow store tests observe FP exception flags in the inline conversion routines.
-#if defined(__clang__)
+#if defined(__clang__) && !defined(__wasm__)
 #pragma STDC FENV_ACCESS ON
 #elif defined(_MSC_VER)
 #pragma fenv_access(on)
@@ -26,10 +26,14 @@ namespace
 {
     bool InactiveStoreLanes()
     {
+#if defined(FE_INVALID)
         std::fenv_t saved;
         if (std::feholdexcept(&saved) != 0) return false;
-        volatile uint64_t signalingNaN = 0x7ff0000000000001ULL;
-        volatile uint64_t one = 0x3ff0000000000000ULL;
+#endif
+        volatile uint64_t signalingNaNBits = 0x7ff0000000000001ULL;
+        volatile uint64_t oneBits = 0x3ff0000000000000ULL;
+        const uint64_t signalingNaN = signalingNaNBits;
+        const uint64_t one = oneBits;
         const XMDVECTOR xy = XMDVectorSetInt(one, one, signalingNaN, signalingNaN);
         const XMDVECTOR xyz = XMDVectorSetInt(one, one, one, signalingNaN);
         XMLONGLONG2 s2;
@@ -41,10 +45,14 @@ namespace
         XMDStoreULongLong2(&u2, xy);
         XMDStoreULongLong3(&u3, xyz);
         const bool passed = s2.x == 1 && s2.y == 1 && s3.x == 1 && s3.y == 1 && s3.z == 1 &&
-            u2.x == 1 && u2.y == 1 && u3.x == 1 && u3.y == 1 && u3.z == 1 &&
-            !std::fetestexcept(FE_INVALID);
+            u2.x == 1 && u2.y == 1 && u3.x == 1 && u3.y == 1 && u3.z == 1;
+#if defined(FE_INVALID)
+        const bool invalid = !!std::fetestexcept(FE_INVALID);
         std::fesetenv(&saved);
+        return passed && !invalid;
+#else
         return passed;
+#endif
     }
 }
 

@@ -737,6 +737,10 @@ int main()
     static_assert(std::is_same<DirectX::XMDVECTOR, __m256d>::value, "AVX XMDVECTOR must use the native register type");
     static_assert(alignof(DirectX::XMDVECTOR) == 32, "unexpected AVX XMDVECTOR alignment");
     static_assert(alignof(DirectX::XMDMATRIX) == 32, "unexpected AVX XMDMATRIX alignment");
+#elif defined(_XM_DOUBLE_WASM_SIMD_INTRINSICS_)
+    static_assert(sizeof(DirectX::XMDVECTOR) == 2 * sizeof(v128_t), "unexpected WebAssembly XMDVECTOR size");
+    static_assert(alignof(DirectX::XMDVECTOR) == 16, "unexpected WebAssembly XMDVECTOR alignment");
+    static_assert(alignof(DirectX::XMDMATRIX) == 16, "unexpected WebAssembly XMDMATRIX alignment");
 #elif defined(_XM_DOUBLE_ARM_NEON_INTRINSICS_)
     static_assert(std::is_same<DirectX::XMDVECTOR, DirectX::__vector4d>::value,
                   "NEON XMDVECTOR must use the DirectX register-pair type");

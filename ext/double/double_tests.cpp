@@ -19,9 +19,19 @@
 #include <cstring>
 #include <limits>
 
+#if defined(TEST_WASM_AVX) && !defined(_XM_NO_INTRINSICS_)
+#if !defined(_XM_AVX_INTRINSICS_) || (!defined(DOUBLE_TEST_EXPECT_NO_INTRINSICS) && !defined(_XM_DOUBLE_AVX_INTRINSICS_))
+#error Expected Emscripten AVX compatibility.
+#endif
+#elif defined(TEST_WASM_SIMD) && !defined(_XM_NO_INTRINSICS_)
+#if !defined(_XM_WASM_SIMD_INTRINSICS_) || (!defined(DOUBLE_TEST_EXPECT_NO_INTRINSICS) && !defined(_XM_DOUBLE_WASM_SIMD_INTRINSICS_))
+#error Expected native WebAssembly SIMD.
+#endif
+#endif
+
 #if defined(DOUBLE_TEST_EXPECT_NO_INTRINSICS) &&                                                                       \
     (!defined(_XM_DOUBLE_NO_INTRINSICS_) || defined(_XM_DOUBLE_ARM_NEON_INTRINSICS_) ||                                \
-     defined(_XM_DOUBLE_AVX_INTRINSICS_))
+     defined(_XM_DOUBLE_AVX_INTRINSICS_) || defined(_XM_DOUBLE_WASM_SIMD_INTRINSICS_))
 #error The DirectXMathDouble no-intrinsics test did not select the scalar backend.
 #endif
 
@@ -155,6 +165,8 @@ namespace
     {
 #if defined(_XM_DOUBLE_NO_INTRINSICS_)
         return "scalar";
+#elif defined(_XM_DOUBLE_WASM_SIMD_INTRINSICS_)
+        return "wasm-simd128";
 #elif defined(_XM_DOUBLE_ARM_NEON_INTRINSICS_)
         return "neon";
 #elif defined(_XM_DOUBLE_AVX2_INTRINSICS_)

@@ -16,7 +16,7 @@ function(add_double_test target source test_name)
             string(TOUPPER "${config}" config_upper)
             set_property(TARGET ${target} ${target}_entry PROPERTY INTERPROCEDURAL_OPTIMIZATION_${config_upper} OFF)
         endforeach()
-        if(NOT (DXMATH_ARCHITECTURE MATCHES "^arm"))
+        if(NOT (DXMATH_ARCHITECTURE MATCHES "^(arm|wasm)"))
             if(CMAKE_CXX_COMPILER_ID MATCHES "^(MSVC|Intel)$")
                 target_compile_options(${target}_entry PRIVATE ${ARCH_SSE2})
             else()
@@ -83,7 +83,7 @@ add_double_test(doubletest_scalar_double double_tests.cpp double_scalar_double)
 target_compile_definitions(doubletest_scalar_double PRIVATE
     _XM_DOUBLE_NO_INTRINSICS_=1 DOUBLE_TEST_EXPECT_NO_INTRINSICS=1)
 
-if(NOT (BUILD_NO_INTRINSICS OR (DXMATH_ARCHITECTURE MATCHES "^arm")))
+if(NOT (BUILD_NO_INTRINSICS OR (DXMATH_ARCHITECTURE MATCHES "^(arm|wasm)")))
     target_compile_options(doubletest_scalar_double PRIVATE ${ARCH_AVX})
     target_compile_definitions(doubletest_scalar_double PRIVATE DOUBLE_TEST_EXPECT_FLOAT_AVX=1)
 
