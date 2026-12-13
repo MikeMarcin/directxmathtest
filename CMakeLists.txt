@@ -20,6 +20,13 @@ option(BUILD_CXX20          "Build for C++ 20" OFF)
 option(ENABLE_CODE_ANALYSIS "Use Static Code Analysis on build" OFF)
 option(ENABLE_ASAN          "Use Address Sanitizer" OFF)
 
+set(DOUBLE_TEST_DEFAULT OFF)
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../Extensions/DirectXMathDouble.h")
+    set(DOUBLE_TEST_DEFAULT ON)
+endif()
+option(BUILD_DOUBLE_TEST "Build DirectXMath double-precision tests" ${DOUBLE_TEST_DEFAULT})
+unset(DOUBLE_TEST_DEFAULT)
+
 if(BUILD_CXX20)
     message(STATUS "Building for C++20 Standard")
     set(CMAKE_CXX_STANDARD 20)
@@ -45,6 +52,10 @@ cmake_path(GET CMAKE_CURRENT_LIST_DIR PARENT_PATH DIRECTXMATH_PATH)
 
 if(NOT EXISTS "${DIRECTXMATH_PATH}/Inc/DirectXMath.h")
   message(FATAL_ERROR "DirectXMath test suite should be located 'below' DirectXMath")
+endif()
+
+if(BUILD_DOUBLE_TEST AND NOT EXISTS "${DIRECTXMATH_PATH}/Extensions/DirectXMathDouble.h")
+  message(FATAL_ERROR "BUILD_DOUBLE_TEST requires ${DIRECTXMATH_PATH}/Extensions/DirectXMathDouble.h")
 endif()
 
 if(TARGET DirectXMath)
@@ -323,6 +334,11 @@ else()
 endif()
 
 set(DXMATH_TESTS headertest math3 stacktest shmathtest xdsptest)
+
+if(BUILD_DOUBLE_TEST)
+    add_subdirectory(ext/double)
+    list(APPEND DXMATH_TESTS ${DOUBLE_TESTS})
+endif()
 
 if(WIN32 AND NOT (DXMATH_ARCHITECTURE MATCHES "^arm"))
     add_executable(cpuid cpuid/cpuid.cpp)
